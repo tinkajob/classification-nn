@@ -1,32 +1,4 @@
-import numpy as np
 import pygame as pg
-import random
-from modules.layer import Layer
-
-SCREEN_WIDTH, SCREEN_HEIGHT = 1200, 600
-WINDOW_OPEN = True
-start_x, start_y = 20, 20
-size = 20
-
-pg.init()
-screen = pg.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-pg.display.set_caption("MNIST Digits Prediction Using Neural Network")
-
-network_size = [784, 10, 10]
-
-def get_pixel_values(canvas):
-    """Returns a list containing each pixel's brightness, from left to right, top to bottom."""
-    values = []
-    for row in canvas:
-        for pixel in row:
-            values.append(pixel.get_brightness())
-    return values
-
-def clear_canvas(canvas):
-    for row in canvas:
-        for pixel in row:
-            pixel.set_brightness(0)
-            pixel.update()
 
 class Button:
     def __init__(self, x, y, w, h, color):
@@ -102,44 +74,29 @@ class Pixel:
         
         self.brightness = int(brightness)
 
-canvas = []
-for i in range(28):
-    row = []
-    for j in range(28):
-        brightness = 0
-        pixel = Pixel(start_x + size * j, start_y + size * i, size, brightness=brightness)
-        row.append(pixel)
-    canvas.append(row)
+class Canvas:
+    def __init__(self, size, pixel_size, start_x, start_y):
+        self.canvas = []
+        for i in range(size):
+            row = []
+            for j in range(size):
+                brightness = 0
+                pixel = Pixel(start_x + pixel_size * j, start_y + pixel_size * i, pixel_size, brightness=brightness)
+                row.append(pixel)
+            self.canvas.append(row)
 
-button = Button(600, 500, 100, 70, (0, 125, 0))
+    def clear(self):
+        for row in self.canvas:
+            for pixel in row:
+                pixel.set_brightness(0)
+                pixel.update()
 
-while WINDOW_OPEN:
+    def get_pixel_values(self):
+        """Returns a list containing each pixel's brightness, from left to right, top to bottom."""
+        values = []
+        for row in self.canvas:
+            for pixel in row:
+                values.append(pixel.get_brightness())
+        return values
 
-    events = pg.event.get()
-
-    for event in events:
-        # Handle closing the window
-        if event.type == pg.QUIT:
-            WINDOW_OPEN = False
-
-    mouse_pos = pg.mouse.get_pos()
-    mouse_pressed = pg.mouse.get_pressed()[0]
-
-    if button.was_clicked(mouse_pos=mouse_pos, mouse_pressed=mouse_pressed):
-        clear_canvas(canvas=canvas)
-
-    # Draw image
-    pg.draw.rect(screen, (150, 150, 150), (15, 15, 570, 570), 5)
-    for row in canvas:
-        for pixel in row:
-            pixel.draw(surface=screen, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
-    button.draw(surface=screen)
-
-    # DEBUG
-    # print(f"PIXELS: {sum(get_pixel_values(canvas=canvas)) / 784}")
-    # print(f"BUTTON: {button.was_clicked(mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)}")
-
-
-    pg.display.flip()
-
-pg.quit()
+   
