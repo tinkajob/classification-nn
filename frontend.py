@@ -39,9 +39,6 @@ while WINDOW_OPEN:
     # Draw image
     draw_scene(screen=screen, canvas=canvas, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed, button=button)
 
-    # DEBUG
-    # print(f"PIXELS: {sum(get_pixel_values(canvas=canvas)) / 784}")
-    # print(f"BUTTON: {button.was_clicked(mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)}")
 
     pg.display.flip()
 

@@ -1,5 +1,6 @@
 import pygame as pg
 import json
+import math
 
 def load_json(path):
     with open(path) as file:
@@ -12,3 +13,14 @@ def draw_scene(screen, canvas, mouse_pos, mouse_pressed, button):
             pixel.draw(surface=screen, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
     button.draw(surface=screen)
 
+def calculate_loss(prediction_values:list, target_values:list):
+    """Returns the loss value"""
+
+    loss = 0
+    for t, p in zip(target_values, prediction_values):
+        loss -= t * math.log(p)
+    return loss
+
+
+def softmax(idx, values):
+    result = math.exp(values[idx]) / sum([math.exp(i) for i in values])
