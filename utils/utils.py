@@ -15,9 +15,8 @@ def draw_scene(screen, canvas, mouse_pos, mouse_pressed, button):
 
 def calculate_loss(prediction_values:list, target_values:list):
     """Returns the loss value"""
-
     loss = 0
-    for t, p in zip(target_values, prediction_values):
+    for p, t in zip(prediction_values, target_values):
         loss -= t * math.log(p)
     return loss
 
@@ -32,4 +31,8 @@ def softmax(values):
         results[i] = results[i] / summed
     return results
 
-def labels_to_target_values(y_train):
+def labels_to_target_values(y_train, num_labels):
+    target_values = []
+    for label in y_train:
+        target_values.append([1 if label == i else 0 for i in range(num_labels)])
+    return target_values

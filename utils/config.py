@@ -6,6 +6,7 @@ size = 28
 layer_sizes = [2, 3, 3, 2] #[784, 10, 10] <- real size
 num_epochs = 100
 
+max_labels = 10
 learning_rate = 0.01
 
 # ===== TEMP =====
