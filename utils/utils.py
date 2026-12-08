@@ -22,5 +22,14 @@ def calculate_loss(prediction_values:list, target_values:list):
     return loss
 
 
-def softmax(idx, values):
-    result = math.exp(values[idx]) / sum([math.exp(i) for i in values])
+def softmax(values):
+    results = []
+    for i in range(len(values)):
+        results.append(math.exp(values[i]))
+    
+    summed = sum(results)
+    for i in range(len(results)):
+        results[i] = results[i] / summed
+    return results
+
+def labels_to_target_values(y_train):

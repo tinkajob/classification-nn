@@ -3,11 +3,24 @@ import numpy as np
 
 class Layer:
     def __init__(self, activation, input_size:int, output_size:int):
-        self.weights = np.random.uniform(-1, 1, (input_size, output_size))
-        self.biases = np.random.uniform(-1, 1, output_size)
+        self.weights = [[random.uniform(-1, 1) for _ in range(input_size)] for _ in range(output_size)] # -> [neuron, input]
+        self.biases = [random.uniform(-1, 1) for _ in range(output_size)]
         self.activation = activation if activation else (lambda x: x) # Leaky ReLU for hidden layers and linear for output layer
     
     def forward(self, inputs):
-        value = np.dot(inputs, self.weights) + self.biases
-        return self.activation(value)
+        """Returns a list of each neuron's computed value."""
+        sums = []
+        for i in range(len(self.weights)):
+            weights = self.weights[i]
+            sum = self.biases[i]
+            for j in range(len(inputs)):
+                sum += inputs[j] * weights[j]
+            sum = self.activation(sum)
+            sums.append(sum)
+        return sums
+
+    def set_params(self, weights, biases, activation):
+        self.weights = weights
+        self.biases = biases
+        self.activation = activation
         
