@@ -36,3 +36,15 @@ def labels_to_target_values(y_train, num_labels):
     for label in y_train:
         target_values.append([1 if label == i else 0 for i in range(num_labels)])
     return target_values
+
+
+# ===== DERIVATIVES =====
+def loss_derivative(prediction, target): 
+    return (target * (-1)) / (prediction + 0.00000000001) # The sign tells if loss will increase (+) or decrease (-) when increasing prediction
+
+def softmax_derivative(post_activations, i, j):
+    same_row = i == j
+    return post_activations[i] * (1 - post_activations[i]) if same_row else -post_activations[i] * post_activations[j]
+
+def relu_derivative(value):
+    return 1 if value > 0 else 0
