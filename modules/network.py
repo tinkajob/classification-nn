@@ -1,10 +1,10 @@
 from modules.layer import Layer
-from utils.config import activations_list, learning_rate
+from utils.config import learning_rate
 from utils.utils import loss_derivative, softmax_derivative, softmax, relu_derivative, relu_layer_derivative
 
 class Network:
     def __init__(self, layer_sizes:list):
-        self.layers = [Layer(activation=activations_list[i - 1], input_size=i, output_size=i + 1) for i in layer_sizes[:-1]]
+        self.layers = [Layer(input_size=layer_sizes[i], output_size=layer_sizes[i + 1], activation=False, last_layer=(i == len(layer_sizes) - 2)) for i in range(len(layer_sizes) - 1)]
 
     def set_parameters(self, weights_list, biases_list, activations_list):
         for i, w, b, a in zip(range(len(self.layers)), weights_list, biases_list, activations_list):
@@ -25,10 +25,11 @@ class Network:
         network_derivatives = []
         network_weight_derivatives = []
         network_bias_derivatives = []
+        layer = self.layers[-1]
 
         # ===== SOFTMAX VALUES =====
         layer_derivatives = []
-        for i in range(len(self.results[-1])):
+        for i in range(len(layer.results)):
             neuron_value = self.results[-1][i]
             neuron_derivative = loss_derivative(neuron_value, target_values[i])
             layer_derivatives.append(neuron_derivative)
@@ -36,8 +37,8 @@ class Network:
 
         # ===== OUTPUT VALUES =====
         layer_derivatives = []
-        for i in range(len(self.results[-2])):
-            neuron_value = self.results[-2][i]
+        for i in range(len(layer.raw_results)):
+            neuron_value = layer.raw_results[i]
             neuron_derivative = sum([softmax_derivative(self.results[-1], i=i, j=j) * network_derivatives[0][j] for j in range(len(network_derivatives[0]))])
             layer_derivatives.append(neuron_derivative)
         network_derivatives.insert(0, layer_derivatives)
@@ -85,7 +86,6 @@ class Network:
         return network_weight_derivatives, network_bias_derivatives
 
     def update(self, avg_weight_ds, avg_bias_ds):
-        #  Now that all derivatives are computed, we update the weights and biases
         for i in range(len(self.layers)):
             layer = self.layers[i]
             layer.update(d_weights=avg_weight_ds[i], d_biases=avg_bias_ds[i], learning_rate=learning_rate)

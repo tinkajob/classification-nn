@@ -20,7 +20,6 @@ def calculate_loss(prediction_values:list, target_values:list):
         loss -= t * math.log(p)
     return loss
 
-
 def softmax(values):
     results = []
     for i in range(len(values)):
@@ -36,7 +35,6 @@ def labels_to_target_values(y_train, num_labels):
     for label in y_train:
         target_values.append([1 if label == i else 0 for i in range(num_labels)])
     return target_values
-
 
 # ===== DERIVATIVES =====
 def loss_derivative(prediction, target): 

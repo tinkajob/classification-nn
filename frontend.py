@@ -1,7 +1,4 @@
-import numpy as np
 import pygame as pg
-import random
-from modules.layer import Layer
 from modules.ui import *
 from utils.utils import *
 from utils.config import *
@@ -23,23 +20,14 @@ while WINDOW_OPEN:
         if event.type == pg.QUIT:
             WINDOW_OPEN = False
 
-
-
-
-
     mouse_pos = pg.mouse.get_pos()
     mouse_pressed = pg.mouse.get_pressed()[0]
 
     if button.was_clicked(mouse_pos=mouse_pos, mouse_pressed=mouse_pressed):
         canvas.clear()
 
-
-
-
     # Draw image
     draw_scene(screen=screen, canvas=canvas, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed, button=button)
-
-
     pg.display.flip()
 
 pg.quit()

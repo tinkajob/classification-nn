@@ -1,10 +1,10 @@
-import random
+import random, math
 
 class Layer:
-    def __init__(self, input_size:int, output_size:int, activation):
-        self.weights = [[random.uniform(-1, 1) for _ in range(input_size)] for _ in range(output_size)] # -> [neuron, input]
-        self.biases = [random.uniform(-1, 1) for _ in range(output_size)]
-        self.activation = activation if activation else (lambda x: x) # Leaky ReLU for hidden layers and linear for output layer
+    def __init__(self, input_size:int, output_size:int, activation=False, last_layer=False):
+        self.weights = [[random.uniform(-math.sqrt(2 / input_size), math.sqrt(2 / input_size)) for _ in range(input_size)] for _ in range(output_size)] # -> [neuron, input]
+        self.biases =  [0] * output_size
+        self.activation = activation if activation else ((lambda x: x) if last_layer else (lambda x: max(0, x)))# Leaky ReLU for hidden layers and linear for output layer
         self.results = []
         self.raw_results = []
         self.inputs = []
