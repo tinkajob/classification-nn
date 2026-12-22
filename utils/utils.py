@@ -51,3 +51,24 @@ def relu_derivative(value):
 
 def relu_layer_derivative(weights, last_layer_derivatives, i):
     return sum([weights[j][i] * last_layer_derivatives[j] for j in range(len(last_layer_derivatives))])
+
+def average_derivatives(weights, biases):
+    n = len(weights)                      # number of samples, so batch_size isn't needed
+
+    # zeros with the shape of ONE sample
+    avg_w = [[[0.0 for _ in row] for row in layer] for layer in weights[0]]
+    avg_b = [[0.0 for _ in layer] for layer in biases[0]]
+    
+    for s in range(n):
+        network = weights[s]
+        for l in range(len(network)): # 2D
+            layer = network[l]
+            for i in range(len(layer)):
+                input = layer[i]
+                for j in range(len(input)):
+                    avg_w[l][i][j] += weights[s][l][i][j] / n
+            
+            for b in range(len(avg_b[l])):
+                avg_b[l][b] += biases[s][l][b] / n
+
+    return avg_w, avg_b

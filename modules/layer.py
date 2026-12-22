@@ -1,11 +1,10 @@
 import random
 
 class Layer:
-    def __init__(self, input_size:int, output_size:int, activation, derivative=None):
+    def __init__(self, input_size:int, output_size:int, activation):
         self.weights = [[random.uniform(-1, 1) for _ in range(input_size)] for _ in range(output_size)] # -> [neuron, input]
         self.biases = [random.uniform(-1, 1) for _ in range(output_size)]
         self.activation = activation if activation else (lambda x: x) # Leaky ReLU for hidden layers and linear for output layer
-        self.derivative = derivative if derivative else (lambda x: x)
         self.results = []
         self.raw_results = []
         self.inputs = []

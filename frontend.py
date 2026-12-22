@@ -11,7 +11,7 @@ screen = pg.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pg.display.set_caption("MNIST Digits Prediction Using Neural Network")
 
 # =========== OBJS ==========
-canvas = Canvas(size=size, pixel_size=pixel_size, start_x=start_x, start_y=start_y)
+canvas = Canvas(size=grid_size, pixel_size=pixel_size, start_x=start_x, start_y=start_y)
 button = Button(600, 500, 100, 70, (0, 125, 0))
 # =========== OBJS ==========
 

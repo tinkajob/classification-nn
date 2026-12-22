@@ -43,7 +43,7 @@ class Network:
         network_derivatives.insert(0, layer_derivatives)
         network_bias_derivatives.insert(0, layer_derivatives)
 
-        # ===== WEIGTHS 1 =====
+        # ===== WEIGTHS =====
         weight_derivatives = []
         for i in range(len(self.layers[-1].inputs)):
             neuron_value = self.layers[-1].inputs[i]
@@ -82,9 +82,10 @@ class Network:
                 weight_derivatives.append(neurons_weights_derivatives)
             network_weight_derivatives.insert(0, weight_derivatives)
 
-        # Now that all derivatives are computed, we update the weights and biases
+        return network_weight_derivatives, network_bias_derivatives
+
+    def update(self, avg_weight_ds, avg_bias_ds):
+        #  Now that all derivatives are computed, we update the weights and biases
         for i in range(len(self.layers)):
             layer = self.layers[i]
-            d_weights = network_weight_derivatives[i]
-            d_biases = network_derivatives[2 * i]
-            layer.update(d_weights=d_weights, d_biases=d_biases, learning_rate=learning_rate)
+            layer.update(d_weights=avg_weight_ds[i], d_biases=avg_bias_ds[i], learning_rate=learning_rate)

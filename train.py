@@ -23,10 +23,17 @@ batch = [(input_values, target_values)]
 
 net.set_parameters(weights_list=weights_list, biases_list=biases_lists, activations_list=activations_list)
 for epoch in range(num_epochs):
+    epoch_weight_ds = []
+    epoch_bias_ds = []
+
     for input_values, target_values in batch:
         softmax_result = net.forward_pass(input_values)
         loss = calculate_loss(prediction_values=softmax_result, target_values=target_values)
-        net.backward_pass(target_values=[1, 0])
+        weight_ds, bias_ds = net.backward_pass(target_values=[1, 0])
+        epoch_weight_ds.append(weight_ds)
+        epoch_bias_ds.append(bias_ds)
+        avg_weight_ds, avg_bias_ds = average_derivatives(weights=epoch_weight_ds, biases=epoch_bias_ds)
+        net.update(avg_weight_ds, avg_bias_ds)
     print(f"FINISHED EPOCH {epoch}\nLoss: {loss}\nSoftmax values: {softmax_result}\n")
 
 
