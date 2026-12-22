@@ -48,3 +48,6 @@ def softmax_derivative(post_activations, i, j):
 
 def relu_derivative(value):
     return 1 if value > 0 else 0
+
+def relu_layer_derivative(weights, last_layer_derivatives, i):
+    return sum([weights[j][i] * last_layer_derivatives[j] for j in range(len(last_layer_derivatives))])

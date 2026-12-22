@@ -1,13 +1,14 @@
 import random
-import numpy as np
-from utils.config import h
-from utils.utils import loss_derivative
 
 class Layer:
-    def __init__(self, activation, input_size:int, output_size:int):
+    def __init__(self, input_size:int, output_size:int, activation, derivative=None):
         self.weights = [[random.uniform(-1, 1) for _ in range(input_size)] for _ in range(output_size)] # -> [neuron, input]
         self.biases = [random.uniform(-1, 1) for _ in range(output_size)]
         self.activation = activation if activation else (lambda x: x) # Leaky ReLU for hidden layers and linear for output layer
+        self.derivative = derivative if derivative else (lambda x: x)
+        self.results = []
+        self.raw_results = []
+        self.inputs = []
     
     def forward(self, inputs):
         """Returns a list of each neuron's computed value."""
@@ -18,9 +19,12 @@ class Layer:
             raw_sum = self.biases[i]
             for j in range(len(inputs)):
                 raw_sum += inputs[j] * weights[j]
-            sum = self.activation(raw_sum)
-            sums.append(sum)
+            activation_sum = self.activation(raw_sum)
+            sums.append(activation_sum)
             raw_sums.append(raw_sum)
+        self.results = sums
+        self.raw_results = raw_sums
+        self.inputs = inputs
         return raw_sums, sums
 
     def set_params(self, weights, biases, activation):
