@@ -10,6 +10,17 @@ class Network:
         for i, w, b, a in zip(range(len(self.layers)), weights_list, biases_list, activations_list):
             self.layers[i].set_params(weights=w, biases=b, activation=a)
 
+    def get_parameters(self):
+        weigths = []
+        biases = []
+        activations = []
+        for layer in self.layers:
+            w, b, a = layer.get_params()
+            weigths.append(w)
+            biases.append(b)
+            activations.append(a)
+        return weigths, biases, activations
+
     def forward_pass(self, inputs):
         # self.results has a layer for raw values and layer for activation values!
         self.results = [inputs]

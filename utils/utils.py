@@ -1,10 +1,19 @@
 import pygame as pg
-import json
-import math
+import json, math, os
+from datetime import datetime
 
 def load_json(path):
     with open(path) as file:
         return json.load(file)
+
+def save_model(parameters):
+    timestamp = datetime.now().isoformat(timespec="seconds").replace(":", "-")
+    name = f"model-{timestamp}"
+    path = os.path.join("models", name)
+    os.makedirs(path, exist_ok=False)
+    
+    with open(os.path.join(path, "parameters.json"), "w") as f:
+        json.dump(parameters, f)
 
 def draw_scene(screen, canvas, mouse_pos, mouse_pressed, button):
     pg.draw.rect(screen, (150, 150, 150), (15, 15, 570, 570), 5)
@@ -70,3 +79,7 @@ def average_derivatives(weights, biases):
                 avg_b[l][b] += biases[s][l][b] / n
 
     return avg_w, avg_b
+# ===== DERIVATIVES =====
+
+def convert_pixel_values(data:list):
+    return [[pixel / 255 for pixel in sample] for sample in data]
