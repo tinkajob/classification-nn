@@ -1,5 +1,5 @@
 import pandas as pd
-import random
+import random, os
 
 from utils.config import *
 from utils.utils import *
@@ -8,8 +8,8 @@ from modules.network import Network
 print("===== LOADING PROGRAM =====")
 net = Network(layer_sizes=layer_sizes)
 
-training_data = pd.read_csv("data/train.csv").to_numpy()
-test_data = pd.read_csv("data/test.csv").to_numpy()
+training_data = pd.read_csv(os.path.join("data", "train.csv")).to_numpy()
+test_data = pd.read_csv(os.path.join("data", "test.csv")).to_numpy()
 
 # X_train: data, y_train: labels
 X_train, y_train = training_data[:, 1:], training_data[:, 0]
@@ -24,7 +24,7 @@ training_pairs = [(inputs, targets) for inputs, targets in zip(X_train, y_train_
 testing_pairs = [(inputs, targets) for inputs, targets in zip(X_test, y_test_target_values)]
 
 width = len(str(num_epochs - 1))
-avg_losses = [math.log(max_labels)] * 10
+avg_losses = [math.log(max_labels)] * 25
 
 print("===== STARTING TRAINING =====")
 
@@ -47,9 +47,9 @@ for epoch in range(num_epochs):
         net.update(avg_weight_ds, avg_bias_ds)
     
     avg_loss /= len(batch)
-    avg_losses[epoch % 10] = avg_loss
+    avg_losses[epoch % 25] = avg_loss
 
-    if epoch % 20 == 0 or epoch == num_epochs - 1:
+    if epoch % 50 == 0 or epoch == num_epochs - 1:
             test_batch = [testing_pairs[random.randint(0, len(testing_pairs) - 1)] for _ in range(200)]
             accuracy = 0
             for inputs, targets in test_batch:
@@ -58,7 +58,7 @@ for epoch in range(num_epochs):
                     accuracy += 1
             accuracy /= 200
             print(f"\nACCURACY ({epoch}): {accuracy * 100:.1f}%\n")
-    print(f"EPOCH {epoch:0{width}d}, average loss: {avg_loss:.4f} ({sum(avg_losses) / 10:.4f})")
+    print(f"EPOCH {epoch:0{width}d}, average loss: {avg_loss:.4f} ({sum(avg_losses) / 25:.4f})")
 
 print("===== SAVING MODEL ====")
 weights, biases, activations = net.get_parameters()
@@ -70,5 +70,5 @@ save_model([layer_sizes, weights, biases, activations])
 # TODO
 # lower lerning rate over time to fine-tune?
 # why doesnt accuracy go over 90% ?
-# save network at the end of training
-# load network in frontend and use it to predict values
+# add input augmentation (tilt, shift) scipy.ndimage -> rotate, shift
+# add defining parameters in json files to simplify training processss

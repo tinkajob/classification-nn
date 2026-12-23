@@ -1,4 +1,5 @@
 import pygame as pg
+import math
 
 class Button:
     def __init__(self, x, y, w, h, color):
@@ -36,24 +37,25 @@ class Pixel:
         if not mouse_pressed:
             return
 
-        brush_size = 625
-        mouse_dist = (mouse_pos[0] - self.rect.centerx) ** 2 + (mouse_pos[1] - self.rect.centery) ** 2
-        
-        # If the mouse touches the pixel, it is set to white
-        if self.rect.collidepoint(*mouse_pos):
-            self.brightness = 255
-            self.was_painted = True
+        brush_radius = 18
+        sigma = 7
 
-        # If the pixel's center is close enough, the brightness is set accordingly to the distance from the mouse
-        elif mouse_dist < brush_size:
-            brightness = max(min(255, int(((brush_size - mouse_dist) / brush_size) * 255)), 0)
+        dx = mouse_pos[0] - self.rect.centerx
+        dy = mouse_pos[1] - self.rect.centery
+
+        distance_squared = dx**2 + dy**2
+
+        if distance_squared < brush_radius**2:
+            brightness = int(
+                255 * math.exp(-distance_squared / (2 * sigma**2))
+            )
+
             self.brightness = max(self.brightness, brightness)
             self.was_painted = True
-
+        
         # If the pixel is too far away and hasn't been painted yet it is set to black
         elif not self.was_painted:
             self.brightness = 0
-            self.was_painted = False
 
         self.update()
 

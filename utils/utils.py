@@ -1,6 +1,7 @@
 import pygame as pg
 import json, math, os
 from datetime import datetime
+from pathlib import Path
 
 def load_json(path):
     with open(path) as file:
@@ -83,3 +84,11 @@ def average_derivatives(weights, biases):
 
 def convert_pixel_values(data:list):
     return [[pixel / 255 for pixel in sample] for sample in data]
+
+def get_folders(path):
+    """Lists all folders in given directory."""
+    folders = []
+    for p in Path(path).iterdir():
+        if p.is_dir():
+            folders.append(p.name)
+    return sorted(folders)

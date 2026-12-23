@@ -31,7 +31,7 @@ class Layer:
     def set_params(self, weights, biases, activation):
         self.weights = weights
         self.biases = biases
-        self.activation = activation
+        self.activation = activations_dict[activation]
 
     def get_params(self):
         return self.weights, self.biases, self.activation_type

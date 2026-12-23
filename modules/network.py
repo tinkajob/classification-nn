@@ -25,7 +25,7 @@ class Network:
         # self.results has a layer for raw values and layer for activation values!
         self.results = [inputs]
         for layer in self.layers:
-            raw_sum, activation_sum = layer.forward(self.results[-1]) # That max is to prevent index out of bounds in the first iteration of the loop
+            raw_sum, activation_sum = layer.forward(self.results[-1])
             self.results.append(raw_sum)
             self.results.append(activation_sum)
         self.results[-1] = softmax(self.results[-1])
