@@ -8,60 +8,79 @@ pg.init()
 screen = pg.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pg.display.set_caption("MNIST Digits Prediction Using Neural Network")
 
+folders = get_folders(os.path.join("models"))
+if len(folders) > max_models_available:
+    folders = folders[-5:]
+
 # =========== OBJS ==========
 canvas = Canvas(size=grid_size, pixel_size=pixel_size, start_x=start_x, start_y=start_y)
-button = Button(600, 500, 100, 70, (0, 125, 0))
+clear_button = Button(600, 500, 100, 70, (0, 125, 0))
+confirm_button = Button(x=SCREEN_WIDTH // 2 - 50, y=SCREEN_HEIGHT - 100, w=100, h=50, color=(70, 70, 70))
+dropdown = DropdownMenu(pos_tuple=pos_tuple, dimentions=size_tuple, items=folders)
 # =========== OBJS ==========
-
-# list available models
-folders = get_folders(os.path.join("models"))
-print("===== MODELS AVAILABLE =====")
-for folder in folders:
-    print(f"  {folder}")
-print("===== MODELS AVAILABLE =====\n")
-
-selected_model = input("Please select a model: ")
-if selected_model not in folders:
-    selected_model = folders[-1]
-    print(f"Automatically selected model: {selected_model}")
-
-parameters = load_json(os.path.join("models", selected_model, "parameters.json"))
-network_size = parameters[0]
-weights = parameters[1]
-biases = parameters[2]
-activations = parameters[3]
-
-net = Network(network_size)
-net.set_parameters(weights_list=weights, biases_list=biases, activations_list=activations)
-
-
 
 
 while WINDOW_OPEN:
+    model_selection = True
+    screen_type = "model selection"
+    while model_selection:
+        events = pg.event.get()
+        for event in events:
+            # Handle closing the window
+            if event.type == pg.QUIT:
+                WINDOW_OPEN = False
+                model_selection = False
+                break
 
-    events = pg.event.get()
-    for event in events:
-        # Handle closing the window
-        if event.type == pg.QUIT:
-            WINDOW_OPEN = False
+        mouse_pos = pg.mouse.get_pos()
+        mouse_pressed = pg.mouse.get_pressed()[0]
 
-    mouse_pos = pg.mouse.get_pos()
-    mouse_pressed = pg.mouse.get_pressed()[0]
+        dropdown.handle_highliting(events=events)
 
-    if button.was_clicked(mouse_pos=mouse_pos, mouse_pressed=mouse_pressed):
-        canvas.clear()
+        if confirm_button.is_clicked(mouse_pos=mouse_pos, mouse_pressed=mouse_pressed):
+            selected_model = dropdown.get_selection()
+            parameters = load_json(os.path.join("models", selected_model, "parameters.json"))
+            network_size = parameters[0]
+            weights = parameters[1]
+            biases = parameters[2]
+            activations = parameters[3]
 
-    inputs = []
-    for row in canvas.canvas:
-        for pixel in row:
-            inputs.append(pixel.get_brightness())
+            net = Network(network_size)
+            net.set_parameters(weights_list=weights, biases_list=biases, activations_list=activations)
+            
+            model_selection = False
+            predicting = True
+        
+        draw_scene(screen=screen, screen_type=screen_type, objs={"dropdown": dropdown, "confirm_button": confirm_button}, events=events)
+        pg.display.flip()
 
-    predictions = net.forward_pass(inputs=inputs)
-    prediction = predictions.index(max(predictions))
-    print(f"Models quess: {prediction}")
+    screen_type = "predicting"
+    while predicting:
+        events = pg.event.get()
+        for event in events:
+            # Handle closing the window
+            if event.type == pg.QUIT:
+                WINDOW_OPEN = False
+                predicting = False
+                break
 
-    # Draw image
-    draw_scene(screen=screen, canvas=canvas, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed, button=button)
-    pg.display.flip()
+        mouse_pos = pg.mouse.get_pos()
+        mouse_pressed = pg.mouse.get_pressed()[0]
+
+        if clear_button.is_clicked(mouse_pos=mouse_pos, mouse_pressed=mouse_pressed):
+            canvas.clear()
+
+        inputs = []
+        for row in canvas.canvas:
+            for pixel in row:
+                inputs.append(pixel.get_brightness())
+
+        predictions = net.forward_pass(inputs=inputs)
+        prediction = predictions.index(max(predictions))
+        print(f"Models quess: {prediction}")
+
+        # Draw image
+        draw_scene(screen=screen, screen_type=screen_type, events=events, objs={"canvas": canvas, "button": clear_button}, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
+        pg.display.flip()
 
 pg.quit()

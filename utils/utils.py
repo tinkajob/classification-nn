@@ -16,12 +16,21 @@ def save_model(parameters):
     with open(os.path.join(path, "parameters.json"), "w") as f:
         json.dump(parameters, f)
 
-def draw_scene(screen, canvas, mouse_pos, mouse_pressed, button):
-    pg.draw.rect(screen, (150, 150, 150), (15, 15, 570, 570), 5)
-    for row in canvas.canvas:
-        for pixel in row:
-            pixel.draw(surface=screen, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
-    button.draw(surface=screen)
+def draw_scene(screen, screen_type, objs:list, events, mouse_pos = (0, 0), mouse_pressed = False):
+    screen.fill((0, 0, 0))
+
+    if screen_type == "model selection":
+        objs["confirm_button"].draw(surface=screen)
+        dropdown = objs["dropdown"]
+        dropdown.draw(screen=screen, events=events)
+
+
+    elif screen_type == "predicting":
+        pg.draw.rect(screen, (150, 150, 150), (15, 15, 570, 570), 5)
+        for row in objs["canvas"].canvas:
+            for pixel in row:
+                pixel.draw(surface=screen, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
+        objs["button"].draw(surface=screen)
 
 def calculate_loss(prediction_values:list, target_values:list):
     """Returns the loss value"""

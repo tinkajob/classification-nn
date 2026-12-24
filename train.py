@@ -32,7 +32,6 @@ for epoch in range(num_epochs):
     epoch_weight_ds = []
     epoch_bias_ds = []
     avg_loss = 0
-
   
     batch = [training_pairs[random.randint(0, len(training_pairs) - 1)] for _ in range(batch_size)]
 
