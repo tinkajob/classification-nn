@@ -17,9 +17,10 @@ canvas = Canvas(size=grid_size, pixel_size=pixel_size, start_x=start_x, start_y=
 clear_button = Button(600, 500, 100, 70, (0, 125, 0))
 confirm_button = Button(x=SCREEN_WIDTH // 2 - 50, y=SCREEN_HEIGHT - 100, w=100, h=50, color=(70, 70, 70))
 dropdown = DropdownMenu(pos_tuple=pos_tuple, dimentions=size_tuple, items=folders)
+clock = pygame.time.Clock()
 # =========== OBJS ==========
 
-
+clock.tick()
 while WINDOW_OPEN:
     model_selection = True
     screen_type = "model selection"
@@ -55,7 +56,11 @@ while WINDOW_OPEN:
         pg.display.flip()
 
     screen_type = "predicting"
+    update_counter = 0
     while predicting:
+        delta_time = clock.tick(60) / 1000.0
+        update_counter += delta_time
+
         events = pg.event.get()
         for event in events:
             # Handle closing the window
@@ -77,10 +82,17 @@ while WINDOW_OPEN:
 
         predictions = net.forward_pass(inputs=inputs)
         prediction = predictions.index(max(predictions))
-        print(f"Models quess: {prediction}")
+
+
+        if update_counter >= 0.2:
+            print(f"Models quess: {prediction}")
+            update_counter = 0
 
         # Draw image
         draw_scene(screen=screen, screen_type=screen_type, events=events, objs={"canvas": canvas, "button": clear_button}, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
         pg.display.flip()
 
 pg.quit()
+
+# TODO
+# implement graphical visualisation of predictions and make it nicer

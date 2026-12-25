@@ -56,15 +56,21 @@ class Pixel:
         if not mouse_pressed:
             return
 
-        brush_radius = 18
-        sigma = 7
+        brush_radius = 50
+        inner_brush = 20
+        sigma = 20
 
         dx = mouse_pos[0] - self.rect.centerx
         dy = mouse_pos[1] - self.rect.centery
 
         distance_squared = dx**2 + dy**2
 
-        if distance_squared < brush_radius**2:
+        if distance_squared < inner_brush ** 2:
+            brightness = 255
+            self.brightness = max(self.brightness, brightness)
+            self.was_painted = True
+
+        elif distance_squared < brush_radius**2:
             brightness = int(
                 255 * math.exp(-distance_squared / (2 * sigma**2))
             )
@@ -263,9 +269,6 @@ class DropdownMenu(UIElement):
                     current_str += "..."
                     self.items[i] = current_str
                     break
-
-
-
 
 class Text(UIElement):
     def __init__(self:object, text: str, color:str, font: str, position: tuple[int, int], center_position:bool = True):

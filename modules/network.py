@@ -1,5 +1,4 @@
 from modules.layer import Layer
-from utils.config import learning_rate
 from utils.utils import loss_derivative, softmax_derivative, softmax, relu_derivative, relu_layer_derivative
 
 class Network:
@@ -96,7 +95,7 @@ class Network:
 
         return network_weight_derivatives, network_bias_derivatives
 
-    def update(self, avg_weight_ds, avg_bias_ds):
+    def update(self, avg_weight_ds, avg_bias_ds, learning_rate:int):
         for i in range(len(self.layers)):
             layer = self.layers[i]
             layer.update(d_weights=avg_weight_ds[i], d_biases=avg_bias_ds[i], learning_rate=learning_rate)

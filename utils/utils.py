@@ -7,6 +7,10 @@ def load_json(path):
     with open(path) as file:
         return json.load(file)
 
+def get_training_paramters():
+    params = load_json("parameters.json")
+    return params["layer_sizes"], params["num_epochs"], params["batch_size"], params["max_labels"], params["learning_rate"]
+
 def save_model(parameters):
     timestamp = datetime.now().isoformat(timespec="seconds").replace(":", "-")
     name = f"model-{timestamp}"
@@ -23,7 +27,6 @@ def draw_scene(screen, screen_type, objs:list, events, mouse_pos = (0, 0), mouse
         objs["confirm_button"].draw(surface=screen)
         dropdown = objs["dropdown"]
         dropdown.draw(screen=screen, events=events)
-
 
     elif screen_type == "predicting":
         pg.draw.rect(screen, (150, 150, 150), (15, 15, 570, 570), 5)

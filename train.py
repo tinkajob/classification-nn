@@ -6,6 +6,7 @@ from utils.utils import *
 from modules.network import Network
 
 print("===== LOADING PROGRAM =====")
+layer_sizes, num_epochs, batch_size, max_labels, learning_rate = get_training_paramters()
 net = Network(layer_sizes=layer_sizes)
 
 training_data = pd.read_csv(os.path.join("data", "train.csv")).to_numpy()
@@ -43,7 +44,7 @@ for epoch in range(num_epochs):
         epoch_weight_ds.append(weight_ds)
         epoch_bias_ds.append(bias_ds)
         avg_weight_ds, avg_bias_ds = average_derivatives(weights=epoch_weight_ds, biases=epoch_bias_ds)
-        net.update(avg_weight_ds, avg_bias_ds)
+        net.update(avg_weight_ds, avg_bias_ds, learning_rate=learning_rate)
     
     avg_loss /= len(batch)
     avg_losses[epoch % 25] = avg_loss
@@ -61,13 +62,11 @@ for epoch in range(num_epochs):
 
 print("===== SAVING MODEL ====")
 weights, biases, activations = net.get_parameters()
-save_model([layer_sizes, weights, biases, activations])
+save_model(parameters=[layer_sizes, weights, biases, activations])
 
-# parameters: w, b, a, network_size
 # training_parameters: laerning rate, num_epochs, batch_size
 
 # TODO
 # lower lerning rate over time to fine-tune?
 # why doesnt accuracy go over 90% ?
 # add input augmentation (tilt, shift) scipy.ndimage -> rotate, shift
-# add defining parameters in json files to simplify training processss

@@ -3,9 +3,9 @@ from utils.config import activations_dict
 
 class Layer:
     def __init__(self, input_size:int, output_size:int, activation=False, last_layer=False):
-        self.weights = [[random.uniform(-math.sqrt(2 / input_size), math.sqrt(2 / input_size)) for _ in range(input_size)] for _ in range(output_size)] # -> [neuron, input]
+        self.weights = [[random.uniform(-math.sqrt(2 / input_size), math.sqrt(2 / input_size)) for _ in range(input_size)] for _ in range(output_size)] # -> [neuron][input]
         self.biases =  [0] * output_size
-        self.activation_type = activation if activation else ("linear" if last_layer else "relu")# Leaky ReLU for hidden layers and linear for output layer
+        self.activation_type = activation if activation else ("linear" if last_layer else "relu")
         self.activation = activations_dict[self.activation_type]
         self.results = []
         self.raw_results = []
