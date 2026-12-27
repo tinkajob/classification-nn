@@ -14,10 +14,33 @@ if len(folders) > max_models_available:
 
 # =========== OBJS ==========
 canvas = Canvas(size=grid_size, pixel_size=pixel_size, start_x=start_x, start_y=start_y)
-clear_button = Button(600, 500, 100, 70, (0, 125, 0))
-confirm_button = Button(x=SCREEN_WIDTH // 2 - 50, y=SCREEN_HEIGHT - 100, w=100, h=50, color=(70, 70, 70))
+
+clear_button = Button(600, 530, 350, 55, color="dark", colors={"dark": (0, 150, 0), "light": (0, 200, 0), "pressed": (0, 175, 0)})
+select_button = Button(x=SCREEN_WIDTH // 2 - 150, y=SCREEN_HEIGHT - 100, w=300, h=50, color="dark", colors={"dark": (50, 50, 50), "light": (125, 125, 125), "pressed": (100, 100, 100)})
+
 dropdown = DropdownMenu(pos_tuple=pos_tuple, dimentions=size_tuple, items=folders)
+
+select_text = Text("Select", "white", pg.font.Font(size=30), (482, 527))
+clear_text = Text("Clear", "white", pg.font.Font(size=30), (772, 560))  
+ui_text = Text("Models prediction: ", "white", pygame.font.Font(size=40), (750, 62))
+prediction_text = Text("", "white", pg.font.Font(size=90), (910, 65))
+nums_text = Text("0\n1\n2\n3\n4\n5\n6\n7\n8\n9", "white", pg.font.Font(size=48), (620, 140), center_position=False)
+
 clock = pygame.time.Clock()
+
+selection_objs = {
+    "dropdown": dropdown,
+    "confirm_button": select_button,
+    "select_text": select_text
+}
+prediction_objs = {
+    "canvas": canvas,
+    "button": clear_button,
+    "ui_text": ui_text,
+    "prediction_text": prediction_text,
+    "clear_text": clear_text,
+    "nums_text": nums_text
+}
 # =========== OBJS ==========
 
 clock.tick()
@@ -38,7 +61,7 @@ while WINDOW_OPEN:
 
         dropdown.handle_highliting(events=events)
 
-        if confirm_button.is_clicked(mouse_pos=mouse_pos, mouse_pressed=mouse_pressed):
+        if select_button.is_clicked(mouse_pos=mouse_pos, mouse_pressed=mouse_pressed):
             selected_model = dropdown.get_selection()
             parameters = load_json(os.path.join("models", selected_model, "parameters.json"))
             network_size = parameters[0]
@@ -52,7 +75,7 @@ while WINDOW_OPEN:
             model_selection = False
             predicting = True
         
-        draw_scene(screen=screen, screen_type=screen_type, objs={"dropdown": dropdown, "confirm_button": confirm_button}, events=events)
+        draw_scene(screen=screen, screen_type=screen_type, objs=selection_objs, events=events)
         pg.display.flip()
 
     screen_type = "predicting"
@@ -80,19 +103,19 @@ while WINDOW_OPEN:
             for pixel in row:
                 inputs.append(pixel.get_brightness())
 
-        predictions = net.forward_pass(inputs=inputs)
-        prediction = predictions.index(max(predictions))
-
-
-        if update_counter >= 0.2:
-            print(f"Models quess: {prediction}")
-            update_counter = 0
-
-        # Draw image
-        draw_scene(screen=screen, screen_type=screen_type, events=events, objs={"canvas": canvas, "button": clear_button}, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
+        if update_counter >= update_treshold:
+            if max(inputs) > 0.0:
+                predictions = net.forward_pass(inputs=inputs)
+                prediction = predictions.index(max(predictions))
+                update_counter = 0
+            else:
+                prediction = ""
+                predictions = [0] * 10
+        
+            prediction_text.text = str(prediction)
+            prediction_text.update()
+        
+        draw_scene(screen=screen, screen_type=screen_type, events=events, objs=prediction_objs, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed, predictions=predictions)
         pg.display.flip()
 
 pg.quit()
-
-# TODO
-# implement graphical visualisation of predictions and make it nicer

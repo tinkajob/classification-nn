@@ -21,21 +21,25 @@ class UIElement:
         return clicked
 
 class Button:
-    def __init__(self, x, y, w, h, color):
+    def __init__(self, x, y, w, h, color, colors):
         self.rect = pg.rect.Rect(x, y, w, h)
-        self.color = color
+        self.colors = colors
+        self.color = self.colors[color]
         self.has_been_pressed = False
+        self.state = 0
 
     def draw(self, surface):
-        pg.draw.rect(surface=surface, rect=self.rect, color=self.color)
+        pg.draw.rect(surface=surface, rect=self.rect, color=self.color, border_radius=15)
 
     def is_clicked(self, mouse_pos, mouse_pressed):
         if self.rect.collidepoint(mouse_pos):
             self.state = 1
+            self.color = self.colors["light"]
             
             if mouse_pressed:
                 self.state = 2      
                 self.has_been_pressed = True
+                self.color = self.colors["pressed"]
             
             elif self.has_been_pressed and not mouse_pressed:
                 self.has_been_pressed = False
@@ -43,6 +47,8 @@ class Button:
             return False
         else:
             self.state = 0
+            self.has_been_pressed = False
+            self.color = self.colors["dark"]
             return False
 
 class Pixel:
@@ -104,6 +110,8 @@ class Pixel:
 class Canvas:
     def __init__(self, size, pixel_size, start_x, start_y):
         self.canvas = []
+        self.border = pg.rect.Rect(15, 15, 570, 570)
+        self.colors = {"grey": (150, 150, 150)}
         for i in range(size):
             row = []
             for j in range(size):
@@ -111,6 +119,12 @@ class Canvas:
                 pixel = Pixel(start_x + pixel_size * j, start_y + pixel_size * i, pixel_size, brightness=brightness)
                 row.append(pixel)
             self.canvas.append(row)
+
+    def draw(self, surface, mouse_pos, mouse_pressed):
+        for row in self.canvas:
+            for pixel in row:
+                pixel.draw(surface=surface, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
+        pg.draw.rect(surface, self.colors["grey"], self.border, width=5, border_radius=15)
 
     def clear(self):
         for row in self.canvas:
@@ -134,7 +148,7 @@ class DropdownMenu(UIElement):
         self.original_items = list(items)
         self.items = list(self.original_items)
         self.items_texts = []
-        self.row_height = 50 # How high is each row
+        self.row_height = 30 # How high is each row
         self.item_width_limit = self.dimentions[0] - 20 # In pixels
         self.rect_border_width = 5
         self.highlited_item = 0
@@ -246,10 +260,10 @@ class DropdownMenu(UIElement):
 
     def create_texts(self:object):
         """Create text objects for all the items in the dropdown."""
-        self.items_texts.append(Text(self.selection_text, "white", self.font, (self.position[0] + 15, self.position[1] + 25), False))
+        self.items_texts.append(Text(self.selection_text, "white", self.font, (self.position[0] + 25, self.position[1] + 25), False))
 
         for i in range(len(self.items)):
-            self.items_texts.append(Text(self.items[i], "white", self.font, (self.position[0] + 15, self.position[1] + self.dimentions[1] + self.rect_border_width + self.row_height * i), False))
+            self.items_texts.append(Text(self.items[i], "white", self.font, (self.position[0] + 25, self.position[1] + self.dimentions[1] + self.rect_border_width + self.row_height * i), False))
 
     def get_selection(self:object):
         return self.selected_item
@@ -294,9 +308,9 @@ class Text(UIElement):
         else:
             self.rect = self.surface.get_rect(topleft = self.pos)
 
-    def draw(self:object, screen:pygame.Surface):
+    def draw(self:object, surface:pygame.Surface):
         """Draws text on the screen"""
-        screen.blit(self.surface, self.rect)
+        surface.blit(self.surface, self.rect)
 
     def update(self:object, max_width:int = 0, font:str = "notification"):
         """Updates text and re-renders its surface"""

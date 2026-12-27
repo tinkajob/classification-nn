@@ -23,20 +23,26 @@ def save_model(parameters):
     with open(os.path.join(path, "parameters.json"), "w") as f:
         json.dump(parameters, f)
 
-def draw_scene(screen, screen_type, objs:list, events, mouse_pos = (0, 0), mouse_pressed = False):
+def draw_scene(screen, screen_type, objs:list, events, mouse_pos = (0, 0), mouse_pressed = False, predictions=[0] * 10):
     screen.fill((0, 0, 0))
 
     if screen_type == "model selection":
         objs["confirm_button"].draw(surface=screen)
+        objs["select_text"].draw(surface=screen)
         dropdown = objs["dropdown"]
         dropdown.draw(screen=screen, events=events)
 
     elif screen_type == "predicting":
-        pg.draw.rect(screen, (150, 150, 150), (15, 15, 570, 570), 5)
-        for row in objs["canvas"].canvas:
-            for pixel in row:
-                pixel.draw(surface=screen, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
+        objs["canvas"].draw(surface=screen, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
         objs["button"].draw(surface=screen)
+        objs["ui_text"].draw(surface=screen)
+        objs["prediction_text"].draw(surface=screen)
+        pg.draw.rect(surface=screen, color=(150, 150, 150), rect=(600, 15, 350, 90), width=5, border_radius=15)
+        objs["clear_text"].draw(surface=screen)
+        pg.draw.rect(surface=screen, color=(150, 150, 150), rect=(600, 120, 350, 395), width=5, border_radius=15)
+        objs["nums_text"].draw(surface=screen)
+        for i in range(10):
+            pg.draw.rect(surface=screen, color=(90, 90, 90), rect=(645, 142 + 36 * i, 290 * predictions[i], 28), border_radius=5)
 
 def calculate_loss(prediction_values:list, target_values:list):
     """Returns the loss value"""
@@ -114,3 +120,17 @@ def augment_input(input, max_shift=3, max_rotate=10):
     img = shift(img, (dx, dy), order=1, mode="constant", cval=0.0)
 
     return img.flatten().tolist()
+
+def test_accuracy(batch, net):
+    accuracies = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    examples = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    for inputs, targets in batch:
+        pred = net.forward_pass(inputs=inputs)
+        i = targets.index(max(targets))
+        examples[i] += 1
+        if pred.index(max(pred)) == i:
+            accuracies[i] += 1
+    accuracy = sum(accuracies) / len(batch)
+    accuracies = [round(x * 100 / y, 2) if y else 0.0 for x, y in zip(accuracies, examples)]
+    return accuracy, accuracies
+

@@ -27,11 +27,9 @@ testing_pairs = [(inputs, targets) for inputs, targets in zip(X_test, y_test_tar
 width = len(str(num_epochs - 1))
 avg_losses = [math.log(max_labels)] * 25
 
-test_examples = 2000
-test_batch = [testing_pairs[random.randint(0, len(testing_pairs) - 1)] for _ in range(test_examples)]
+test_batch = [testing_pairs[random.randint(0, len(testing_pairs) - 1)] for _ in range(2000)]
 
 print("===== STARTING TRAINING =====")
-
 for epoch in range(num_epochs):
     epoch_weight_ds = []
     epoch_bias_ds = []
@@ -55,23 +53,13 @@ for epoch in range(num_epochs):
     avg_losses[epoch % 25] = avg_loss
 
     if epoch % 250 == 0 or epoch == num_epochs - 1:
-            accuracies = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-            examples = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-            for inputs, targets in test_batch:
-                pred = net.forward_pass(inputs=inputs)
-                i = targets.index(max(targets))
-                examples[i] += 1
-                if pred.index(max(pred)) == i:
-                    accuracies[i] += 1
-            accuracy = sum(accuracies) / test_examples
-            accuracies = [round(x * 100 / y, 2) if y else 0.0 for x, y in zip(accuracies, examples)]
-            print(f"\nACCURACY ({epoch}): {accuracy * 100:.1f}% {accuracies}\n")
+        accuracy, accuracies = test_accuracy(batch=test_batch, net=net)
+        print(f"\nACCURACY ({epoch}): {accuracy * 100:.1f}% {accuracies}\n")
     print(f"EPOCH {epoch:0{width}d}, average loss: {avg_loss:.4f} ({sum(avg_losses) / 25:.4f})")
 
 print("===== SAVING MODEL ====")
 weights, biases, activations = net.get_parameters()
 save_model(parameters=[layer_sizes, weights, biases, activations])
-# training_parameters: learning rate, num_epochs, batch_size
 
 # TODO
-# why doesnt accuracy go over 90% ?
+# Numpy rewrite
