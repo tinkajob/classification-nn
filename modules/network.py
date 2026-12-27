@@ -21,7 +21,6 @@ class Network:
         return weigths, biases, activations
 
     def forward_pass(self, inputs):
-        # self.results has a layer for raw values and layer for activation values!
         self.results = [inputs]
         for layer in self.layers:
             raw_sum, activation_sum = layer.forward(self.results[-1])
@@ -55,7 +54,6 @@ class Network:
         # network_bias_derivatives.insert(0, layer_derivatives)
 
         # THIS REPLACES SOFTMAX VALUES AND OUTPUT VALUES
-        layer = self.layers[-1]
         layer_derivatives = [p - t for p, t in zip(self.results[-1], target_values)]
         network_derivatives.insert(0, layer_derivatives)
         network_bias_derivatives.insert(0, layer_derivatives)
@@ -91,7 +89,7 @@ class Network:
             network_derivatives.insert(0, layer_derivatives)
             network_bias_derivatives.insert(0, layer_derivatives)
 
-            # ===== WEIGHTS 2 =====
+            # ===== WEIGHTS =====
             weight_derivatives = []
             for i in range(len(layer.inputs)):
                 neuron_value = layer.inputs[i]
