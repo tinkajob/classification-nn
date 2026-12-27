@@ -1,4 +1,3 @@
-import pygame as pg
 import math, pygame
 
 class UIElement:
@@ -22,14 +21,14 @@ class UIElement:
 
 class Button:
     def __init__(self, x, y, w, h, color, colors):
-        self.rect = pg.rect.Rect(x, y, w, h)
+        self.rect = pygame.rect.Rect(x, y, w, h)
         self.colors = colors
         self.color = self.colors[color]
         self.has_been_pressed = False
         self.state = 0
 
     def draw(self, surface):
-        pg.draw.rect(surface=surface, rect=self.rect, color=self.color, border_radius=15)
+        pygame.draw.rect(surface=surface, rect=self.rect, color=self.color, border_radius=15)
 
     def is_clicked(self, mouse_pos, mouse_pressed):
         if self.rect.collidepoint(mouse_pos):
@@ -53,7 +52,7 @@ class Button:
 
 class Pixel:
     def __init__(self, x_pos, y_pos, size, brightness):
-        self.rect = pg.rect.Rect(x_pos, y_pos, size, size)
+        self.rect = pygame.rect.Rect(x_pos, y_pos, size, size)
         self.brightness = brightness
         self.color = (brightness, brightness, brightness)
         self.was_painted = False
@@ -95,7 +94,7 @@ class Pixel:
 
     def draw(self, surface, mouse_pos, mouse_pressed):
         self.get_state(mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
-        pg.draw.rect(surface=surface, rect=self.rect, color=self.color)
+        pygame.draw.rect(surface=surface, rect=self.rect, color=self.color)
 
     def get_brightness(self):
         return self.brightness / 255
@@ -110,7 +109,7 @@ class Pixel:
 class Canvas:
     def __init__(self, size, pixel_size, start_x, start_y):
         self.canvas = []
-        self.border = pg.rect.Rect(15, 15, 570, 570)
+        self.border = pygame.rect.Rect(15, 15, 570, 570)
         self.colors = {"grey": (150, 150, 150)}
         for i in range(size):
             row = []
@@ -124,7 +123,7 @@ class Canvas:
         for row in self.canvas:
             for pixel in row:
                 pixel.draw(surface=surface, mouse_pos=mouse_pos, mouse_pressed=mouse_pressed)
-        pg.draw.rect(surface, self.colors["grey"], self.border, width=5, border_radius=15)
+        pygame.draw.rect(surface, self.colors["grey"], self.border, width=5, border_radius=15)
 
     def clear(self):
         for row in self.canvas:
