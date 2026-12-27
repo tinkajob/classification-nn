@@ -12,7 +12,7 @@ def load_json(path):
 
 def get_training_paramters():
     params = load_json("parameters.json")
-    return params["layer_sizes"], params["num_epochs"], params["batch_size"], params["max_labels"], params["learning_rate"], params["learning_rate_decay"], params["input_augmentation"]
+    return params["layer_sizes"], params["num_epochs"], params["batch_size"], params["max_labels"], params["learning_rate"], params["end_learning_rate"], params["input_augmentation"]
 
 def save_model(parameters):
     timestamp = datetime.now().isoformat(timespec="seconds").replace(":", "-")

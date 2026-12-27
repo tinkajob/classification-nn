@@ -6,7 +6,8 @@ from utils.utils import *
 from modules.network import Network
 
 print("===== LOADING PROGRAM =====")
-layer_sizes, num_epochs, batch_size, max_labels, lr, lr_decay, input_augmentation = get_training_paramters()
+layer_sizes, num_epochs, batch_size, max_labels, lr, end_lr, input_augmentation = get_training_paramters()
+lr_decay = (end_lr / lr) ** (1 / num_epochs)
 net = Network(layer_sizes=layer_sizes)
 
 training_data = pd.read_csv(os.path.join("data", "train.csv")).to_numpy()
