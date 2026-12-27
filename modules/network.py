@@ -37,20 +37,26 @@ class Network:
         network_bias_derivatives = []
         layer = self.layers[-1]
 
-        # ===== SOFTMAX VALUES =====
-        layer_derivatives = []
-        for i in range(len(layer.results)):
-            neuron_value = self.results[-1][i]
-            neuron_derivative = loss_derivative(neuron_value, target_values[i])
-            layer_derivatives.append(neuron_derivative)
-        network_derivatives.insert(0, layer_derivatives)
+        # # ===== SOFTMAX VALUES =====
+        # layer_derivatives = []
+        # for i in range(len(layer.results)):
+        #     neuron_value = self.results[-1][i]
+        #     neuron_derivative = loss_derivative(neuron_value, target_values[i])
+        #     layer_derivatives.append(neuron_derivative)
+        # network_derivatives.insert(0, layer_derivatives)
 
-        # ===== OUTPUT VALUES =====
-        layer_derivatives = []
-        for i in range(len(layer.raw_results)):
-            neuron_value = layer.raw_results[i]
-            neuron_derivative = sum([softmax_derivative(self.results[-1], i=i, j=j) * network_derivatives[0][j] for j in range(len(network_derivatives[0]))])
-            layer_derivatives.append(neuron_derivative)
+        # # ===== OUTPUT VALUES =====
+        # layer_derivatives = []
+        # for i in range(len(layer.raw_results)):
+        #     neuron_value = layer.raw_results[i]
+        #     neuron_derivative = sum([softmax_derivative(self.results[-1], i=i, j=j) * network_derivatives[0][j] for j in range(len(network_derivatives[0]))])
+        #     layer_derivatives.append(neuron_derivative)
+        # network_derivatives.insert(0, layer_derivatives)
+        # network_bias_derivatives.insert(0, layer_derivatives)
+
+        # THIS REPLACES SOFTMAX VALUES AND OUTPUT VALUES
+        layer = self.layers[-1]
+        layer_derivatives = [p - t for p, t in zip(self.results[-1], target_values)]
         network_derivatives.insert(0, layer_derivatives)
         network_bias_derivatives.insert(0, layer_derivatives)
 

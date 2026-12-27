@@ -6,7 +6,7 @@ from utils.utils import *
 from modules.network import Network
 
 print("===== LOADING PROGRAM =====")
-layer_sizes, num_epochs, batch_size, max_labels, learning_rate = get_training_paramters()
+layer_sizes, num_epochs, batch_size, max_labels, lr, lr_decay = get_training_paramters()
 net = Network(layer_sizes=layer_sizes)
 
 training_data = pd.read_csv(os.path.join("data", "train.csv")).to_numpy()
@@ -27,14 +27,19 @@ testing_pairs = [(inputs, targets) for inputs, targets in zip(X_test, y_test_tar
 width = len(str(num_epochs - 1))
 avg_losses = [math.log(max_labels)] * 25
 
+test_examples = 2000
+test_batch = [testing_pairs[random.randint(0, len(testing_pairs) - 1)] for _ in range(test_examples)]
+
 print("===== STARTING TRAINING =====")
 
 for epoch in range(num_epochs):
     epoch_weight_ds = []
     epoch_bias_ds = []
     avg_loss = 0
-  
+    lr *= lr_decay
+
     batch = [training_pairs[random.randint(0, len(training_pairs) - 1)] for _ in range(batch_size)]
+    batch = [(augment_input(x), t) for x, t in batch]
 
     for input_values, target_values in batch:
         softmax_result = net.forward_pass(input_values)
@@ -43,30 +48,30 @@ for epoch in range(num_epochs):
         weight_ds, bias_ds = net.backward_pass(target_values=target_values)
         epoch_weight_ds.append(weight_ds)
         epoch_bias_ds.append(bias_ds)
-        avg_weight_ds, avg_bias_ds = average_derivatives(weights=epoch_weight_ds, biases=epoch_bias_ds)
-        net.update(avg_weight_ds, avg_bias_ds, learning_rate=learning_rate)
+    avg_weight_ds, avg_bias_ds = average_derivatives(weights=epoch_weight_ds, biases=epoch_bias_ds)
+    net.update(avg_weight_ds, avg_bias_ds, learning_rate=lr)
     
     avg_loss /= len(batch)
     avg_losses[epoch % 25] = avg_loss
 
-    if epoch % 50 == 0 or epoch == num_epochs - 1:
-            test_batch = [testing_pairs[random.randint(0, len(testing_pairs) - 1)] for _ in range(200)]
-            accuracy = 0
+    if epoch % 250 == 0 or epoch == num_epochs - 1:
+            accuracies = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            examples = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             for inputs, targets in test_batch:
                 pred = net.forward_pass(inputs=inputs)
-                if pred.index(max(pred)) == targets.index(max(targets)):
-                    accuracy += 1
-            accuracy /= 200
-            print(f"\nACCURACY ({epoch}): {accuracy * 100:.1f}%\n")
+                i = targets.index(max(targets))
+                examples[i] += 1
+                if pred.index(max(pred)) == i:
+                    accuracies[i] += 1
+            accuracy = sum(accuracies) / test_examples
+            accuracies = [round(x * 100 / y, 2) if y else 0.0 for x, y in zip(accuracies, examples)]
+            print(f"\nACCURACY ({epoch}): {accuracy * 100:.1f}% {accuracies}\n")
     print(f"EPOCH {epoch:0{width}d}, average loss: {avg_loss:.4f} ({sum(avg_losses) / 25:.4f})")
 
 print("===== SAVING MODEL ====")
 weights, biases, activations = net.get_parameters()
 save_model(parameters=[layer_sizes, weights, biases, activations])
-
-# training_parameters: laerning rate, num_epochs, batch_size
+# training_parameters: learning rate, num_epochs, batch_size
 
 # TODO
-# lower lerning rate over time to fine-tune?
 # why doesnt accuracy go over 90% ?
-# add input augmentation (tilt, shift) scipy.ndimage -> rotate, shift

@@ -2,16 +2,17 @@ SCREEN_WIDTH, SCREEN_HEIGHT = 1200, 600
 WINDOW_OPEN = True
 pixel_size, start_x, start_y = 20, 20, 20
 grid_size = 28
-h = 0.00000001
+h = 0.0000000000001
 
-# layer_sizes = [784, 32, 10]
-# num_epochs = 300
 epoch_weight_ds = []
-epoch_bias_ds = []
+epoch_bias_ds = [] 
 
-# batch_size = 100
+# layer_sizes = [784, 20, 20, 10]
+# num_epochs = 500
+# batch_size = 128
 # max_labels = 10
-# learning_rate = 0.02
+# lr = 0.1
+#laerning_rate_decay = 0.994
 
 size_tuple = (300, 100)
 pos_tuple = [SCREEN_WIDTH // 2 - size_tuple[0] // 2, 100]

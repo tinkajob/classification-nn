@@ -1,7 +1,10 @@
 import pygame as pg
+import numpy as np
 import json, math, os
 from datetime import datetime
 from pathlib import Path
+from scipy.ndimage import rotate, shift
+from utils.config import h
 
 def load_json(path):
     with open(path) as file:
@@ -9,7 +12,7 @@ def load_json(path):
 
 def get_training_paramters():
     params = load_json("parameters.json")
-    return params["layer_sizes"], params["num_epochs"], params["batch_size"], params["max_labels"], params["learning_rate"]
+    return params["layer_sizes"], params["num_epochs"], params["batch_size"], params["max_labels"], params["learning_rate"], params["learning_rate_decay"]
 
 def save_model(parameters):
     timestamp = datetime.now().isoformat(timespec="seconds").replace(":", "-")
@@ -39,18 +42,14 @@ def calculate_loss(prediction_values:list, target_values:list):
     """Returns the loss value"""
     loss = 0
     for p, t in zip(prediction_values, target_values):
-        loss -= t * math.log(p)
+        loss -= t * math.log(p + h)
     return loss
 
 def softmax(values):
-    results = []
-    for i in range(len(values)):
-        results.append(math.exp(values[i]))
-    
+    m = max(values)
+    results = [math.exp(v - m) for v in values]
     summed = sum(results)
-    for i in range(len(results)):
-        results[i] = results[i] / summed
-    return results
+    return [r / summed for r in results]
 
 def labels_to_target_values(y_train, num_labels):
     target_values = []
@@ -104,3 +103,14 @@ def get_folders(path):
         if p.is_dir():
             folders.append(p.name)
     return sorted(folders)
+
+def augment_input(input, max_shift=3, max_rotate=10):
+    img = np.array(input).reshape(28, 28)
+
+    angle = np.random.uniform(-max_rotate, max_rotate)
+    img = rotate(img, angle, reshape=False, order=1, mode="constant", cval=0.0)
+    
+    dx, dy = np.random.uniform(-max_shift, max_shift, size=2)
+    img = shift(img, (dx, dy), order=1, mode="constant", cval=0.0)
+
+    return img.flatten().tolist()
