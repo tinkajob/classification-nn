@@ -1,8 +1,9 @@
 {
     "layer_sizes": [784, 32, 10],
-    "num_epochs": 1000, 
+    "num_epochs": 200, 
     "batch_size": 100,
     "max_labels": 10,
     "learning_rate": 0.05,
-    "learning_rate_decay": 1
+    "learning_rate_decay": 1,
+    "input_augmentation": false
 }

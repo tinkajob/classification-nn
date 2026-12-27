@@ -6,7 +6,7 @@ from utils.utils import *
 from modules.network import Network
 
 print("===== LOADING PROGRAM =====")
-layer_sizes, num_epochs, batch_size, max_labels, lr, lr_decay = get_training_paramters()
+layer_sizes, num_epochs, batch_size, max_labels, lr, lr_decay, input_augmentation = get_training_paramters()
 net = Network(layer_sizes=layer_sizes)
 
 training_data = pd.read_csv(os.path.join("data", "train.csv")).to_numpy()
@@ -37,7 +37,8 @@ for epoch in range(num_epochs):
     lr *= lr_decay
 
     batch = [training_pairs[random.randint(0, len(training_pairs) - 1)] for _ in range(batch_size)]
-    batch = [(augment_input(x), t) for x, t in batch]
+    if input_augmentation:
+        batch = [(augment_input(x), t) for x, t in batch]
 
     for input_values, target_values in batch:
         softmax_result = net.forward_pass(input_values)
